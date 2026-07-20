@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syllables — English Pronunciation Lesson</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#1a0a00;overflow:hidden;height:100vh;width:100vw}
+#app{width:100vw;height:100vh;display:flex;flex-direction:column}
+#progress{position:fixed;top:0;left:0;height:5px;background:linear-gradient(90deg,#FF9800,#FFCC02);z-index:99;transition:width .3s ease;border-radius:0 3px 3px 0}
+#slides{flex:1;position:relative;overflow:hidden;min-height:0}
+.slide{position:absolute;inset:0;display:none;flex-direction:column}
+.slide.active{display:flex}
+
+/* NAV */
+#nav{height:48px;background:#0d0700;display:flex;align-items:center;justify-content:center;gap:14px;flex-shrink:0;border-top:1px solid rgba(255,255,255,.08)}
+#nav button{background:rgba(255,255,255,.1);border:none;color:#fff;font-size:13px;padding:6px 20px;border-radius:20px;cursor:pointer;transition:background .2s;font-family:inherit;letter-spacing:.3px}
+#nav button:hover{background:rgba(255,255,255,.22)}
+#nav button:disabled{opacity:.25;cursor:default}
+#counter{color:rgba(255,255,255,.45);font-size:12px;min-width:60px;text-align:center}
+
+/* SHARED */
+.s-head{padding:12px 30px;font-size:16px;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px;flex-shrink:0;letter-spacing:.2px}
+.badge{background:rgba(255,255,255,.16);border-radius:20px;padding:3px 11px;font-size:11px;font-weight:600}
+.s-body{flex:1;display:flex;padding:0 26px 12px;gap:22px;min-height:0;overflow:hidden}
+.label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;opacity:.5;margin-bottom:6px}
+
+/* TITLE */
+.title-slide{background:linear-gradient(140deg,#1a0a00 0%,#3d1c00 55%,#1a0a00 100%);align-items:center;justify-content:center;text-align:center}
+.title-slide h1{font-size:clamp(40px,7.5vw,88px);font-weight:900;color:#fff;line-height:1;letter-spacing:-2px}
+.title-slide h1 em{font-style:normal;background:linear-gradient(90deg,#FF9800,#FFCC02);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.title-sub{font-size:clamp(14px,1.9vw,21px);color:rgba(255,255,255,.6);margin-top:12px}
+.goal-box{margin-top:22px;background:rgba(255,152,0,.09);border:1.5px solid rgba(255,152,0,.28);border-radius:16px;padding:16px 28px;display:inline-block;text-align:left}
+.goal-box p{color:#FFE0B2;font-size:clamp(13px,1.5vw,17px);line-height:1.75}
+.sym-strip{display:flex;gap:10px;margin-top:22px;justify-content:center;flex-wrap:wrap}
+.sym-strip .sc{background:rgba(255,152,0,.12);border:1px solid rgba(255,152,0,.3);border-radius:9px;padding:6px 18px;font-size:clamp(15px,2.2vw,24px);color:#FF9800;font-weight:800}
+
+/* DEFINITION */
+.def-slide{background:#fff;flex-direction:column}
+.def-box{background:#FFF3E0;border-radius:14px;padding:16px 22px;border-left:5px solid #FF9800;flex-shrink:0}
+.def-main{font-size:clamp(18px,2.5vw,28px);font-weight:900;color:#1a0a00;margin-bottom:6px}
+.def-sub{font-size:clamp(12px,1.4vw,15px);color:#5a3000;line-height:1.65}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1}
+.compare-card{border-radius:14px;padding:16px 20px}
+.compare-card h3{font-size:clamp(13px,1.5vw,16px);font-weight:700;margin-bottom:12px}
+.compare-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.c-word{font-size:clamp(18px,2.6vw,30px);font-weight:900}
+.c-arrow{font-size:18px;opacity:.35;font-weight:700}
+.c-split{font-size:clamp(13px,1.6vw,19px);font-weight:700;letter-spacing:2px}
+.c-count{background:#FF9800;color:#fff;border-radius:20px;padding:2px 12px;font-size:clamp(11px,1.2vw,13px);font-weight:700;white-space:nowrap}
+.vowels-box{background:#FFF8E1;border-radius:13px;padding:13px 18px;border:1.5px solid rgba(255,152,0,.25);flex-shrink:0}
+.vowels-box .vb-title{font-size:clamp(11px,1.25vw,13px);font-weight:700;color:#5a3000;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.vowels-row{display:flex;flex-wrap:wrap;gap:7px}
+.v-chip{border-radius:8px;padding:5px 12px;font-size:clamp(12px,1.5vw,16px);font-weight:700;border:1.5px solid rgba(0,0,0,.08)}
+
+/* GROUP SLIDES */
+.group-slide{background:#fff;flex-direction:column}
+.group-intro{border-radius:13px;padding:12px 18px;flex-shrink:0;display:flex;align-items:center;gap:16px}
+.group-count-big{font-size:clamp(38px,6vw,72px);font-weight:900;line-height:1}
+.group-intro-text{flex:1}
+.group-intro-text h2{font-size:clamp(16px,2vw,22px);font-weight:900;margin-bottom:4px}
+.group-intro-text p{font-size:clamp(11px,1.3vw,15px);opacity:.7;line-height:1.55}
+.word-card-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex:1}
+.word-card{border-radius:13px;padding:14px 6px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center}
+.wc-word{font-size:clamp(16px,2.2vw,26px);font-weight:800}
+.wc-split{font-size:clamp(12px,1.4vw,16px);letter-spacing:3px;font-weight:700;opacity:.65}
+.wc-ipa{font-size:clamp(9px,1vw,12px);opacity:.4;margin-top:2px}
+.clap-hint{background:rgba(255,152,0,.1);border-radius:10px;padding:9px 18px;font-size:clamp(11px,1.3vw,14px);color:#5a3000;text-align:center;font-weight:600;flex-shrink:0;border:1px solid rgba(255,152,0,.2)}
+
+/* RULE SLIDES */
+.rule-slide{background:#fff;flex-direction:column}
+.rule-header{border-radius:13px;padding:14px 20px;flex-shrink:0}
+.rule-header h2{font-size:clamp(15px,2vw,22px);font-weight:900;margin-bottom:6px}
+.rule-header p{font-size:clamp(12px,1.4vw,16px);line-height:1.6;color:#2a1a00}
+.rule-examples{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;flex:1}
+.re-card{background:#fff;border-radius:12px;padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:8px;justify-content:center}
+.re-before{font-size:clamp(13px,1.7vw,20px);font-weight:600;color:#bbb}
+.re-arrow-row{display:flex;align-items:center;gap:10px}
+.re-after{font-size:clamp(20px,2.8vw,34px);font-weight:900;letter-spacing:2px}
+.re-note{font-size:clamp(10px,1.1vw,13px);color:#888;font-weight:500}
+.rule-tip{background:#FFF3E0;border-radius:10px;padding:10px 18px;font-size:clamp(11px,1.3vw,14px);color:#5a3000;font-weight:600;border-left:4px solid #FF9800;flex-shrink:0}
+
+/* DRILL */
+.drill-slide-syl{background:#FFF3E0;flex-direction:column}
+.drill-instr{background:#fff;border-radius:13px;padding:12px 18px;border-left:5px solid #FF9800;flex-shrink:0}
+.drill-instr h2{font-size:clamp(14px,1.7vw,18px);color:#1a0a00;margin-bottom:7px}
+.flow-steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:5px}
+.fs{display:flex;align-items:flex-start;gap:7px;font-size:clamp(11px,1.25vw,13px);line-height:1.45;flex:1;min-width:150px}
+.fs-n{background:#FF9800;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.drill-word-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}
+.dwg{background:#fff;border-radius:12px;padding:11px 6px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.dwg-w{font-size:clamp(15px,2vw,24px);font-weight:800}
+.dwg-split{font-size:clamp(11px,1.25vw,14px);font-weight:700;margin-top:4px;letter-spacing:2px;opacity:.65}
+.dwg-count{font-size:clamp(9px,1vw,11px);background:#FF9800;color:#fff;border-radius:10px;padding:1px 8px;display:inline-block;margin-top:5px;font-weight:700}
+
+/* QUIZ REVEAL */
+.q-ans-reveal{display:none;margin-top:9px;padding-top:9px;border-top:1px solid #eee}
+.q-ans-reveal.open{display:block}
+.q-reveal-btn{margin-top:9px;background:#FF9800;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;width:100%}
+.q-reveal-btn:hover{background:#F57C00}
+.qr-opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.qr-opt{border-radius:8px;padding:5px 12px;font-size:clamp(11px,1.3vw,14px);font-weight:700;border:2px solid #ddd;background:#f7f7f7;color:#999}
+.qr-opt.correct{background:#e8f5e9;border-color:#2e7d52;color:#1a5c35}
+.qr-opt.correct::after{content:' ✓';font-weight:900}
+.qr-hint{font-size:clamp(10px,1.1vw,12px);color:#2e7d52;font-weight:500;line-height:1.5}
+
+/* QUIZ Q */
+.quizq-slide{background:#fffbf2;flex-direction:column}
+.q-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;width:100%}
+.q-box{background:#fff;border-radius:13px;padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.q-num{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;opacity:.4;margin-bottom:5px}
+.q-text{font-size:clamp(13px,1.5vw,17px);font-weight:600;margin-bottom:10px;line-height:1.4;color:#1a1a2e}
+.q-opts{display:flex;gap:8px;flex-wrap:wrap}
+.q-opt{border-radius:8px;padding:6px 14px;font-size:clamp(12px,1.4vw,15px);font-weight:700;border:2px solid #ddd;background:#f7f7f7;color:#333;cursor:default}
+.think-banner{background:rgba(255,152,0,.1);border:1.5px solid rgba(255,152,0,.3);border-radius:12px;padding:11px 20px;text-align:center;font-size:clamp(13px,1.5vw,17px);color:#5a3000;font-weight:600;flex-shrink:0}
+
+/* QUIZ A */
+.quiza-slide{background:#f0fff4;flex-direction:column}
+.qa-box{background:#fff;border-radius:13px;padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.qa-opt{border-radius:8px;padding:6px 14px;font-size:clamp(12px,1.4vw,15px);font-weight:700;border:2px solid #ddd;background:#f7f7f7;color:#999;cursor:default}
+.qa-opt.correct{background:#e8f5e9;border-color:#2e7d52;color:#1a5c35}
+.qa-opt.correct::after{content:' ✓';font-weight:900}
+.qa-hint{font-size:clamp(10px,1.15vw,13px);color:#2e7d52;margin-top:7px;font-weight:500;line-height:1.5}
+
+/* WHY MATTERS */
+.why-slide{background:#fff;flex-direction:column}
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1}
+.why-card{border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.why-icon{font-size:30px}
+.why-card h3{font-size:clamp(13px,1.5vw,16px);font-weight:700}
+.why-card p{font-size:clamp(11px,1.25vw,14px);line-height:1.6;color:#444}
+.next-preview{background:#FFF3E0;border-radius:12px;padding:13px 20px;border-left:4px solid #FF9800;flex-shrink:0}
+.next-preview h3{font-size:clamp(13px,1.5vw,15px);font-weight:700;color:#5a3000;margin-bottom:5px}
+.next-preview p{font-size:clamp(11px,1.25vw,14px);color:#7a4000;line-height:1.6}
+
+/* SUMMARY */
+.summary-slide{background:linear-gradient(140deg,#1a0a00 0%,#3d1c00 100%);flex-direction:column}
+.sum-grid-syl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:10px 26px;width:100%}
+.sum-card-syl{border-radius:13px;padding:15px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.scs-num{font-size:clamp(28px,4.5vw,56px);font-weight:900;color:#fff;line-height:1}
+.scs-label{font-size:clamp(11px,1.2vw,13px);color:rgba(255,255,255,.55);font-weight:700}
+.scs-words{font-size:clamp(9px,.95vw,11px);color:rgba(255,255,255,.35);font-style:italic;line-height:1.8}
+.sum-rules{display:flex;gap:9px;flex-wrap:wrap;padding:4px 26px 8px;justify-content:center}
+.sum-rule-chip{background:rgba(255,152,0,.15);border:1px solid rgba(255,152,0,.3);border-radius:10px;padding:6px 14px;font-size:clamp(10px,1.1vw,13px);color:#FFE0B2;font-weight:600}
+.sum-foot{text-align:center;color:rgba(255,255,255,.5);font-size:clamp(12px,1.3vw,15px);padding:8px 26px 4px}
+.sum-foot strong{color:#FFCC02}
+
+/* FREE CONV */
+.freeconv-slide{background:linear-gradient(140deg,#1a1200 0%,#2d2000 55%,#1a1200 100%);flex-direction:column}
+.fc-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 36px 16px;text-align:center}
+.fc-badge{background:rgba(255,200,50,.15);border:1.5px solid rgba(255,200,50,.4);border-radius:20px;padding:5px 16px;font-size:clamp(10px,1.1vw,13px);font-weight:700;color:#ffd740;letter-spacing:1.5px;text-transform:uppercase}
+.fc-topic{font-size:clamp(28px,5.5vw,68px);font-weight:900;color:#fff;line-height:1.1;max-width:800px}
+.fc-questions{display:flex;flex-direction:column;gap:9px;margin-top:4px;width:100%;max-width:600px}
+.fc-q{background:rgba(255,255,255,.07);border-radius:12px;padding:12px 20px;font-size:clamp(13px,1.6vw,18px);color:rgba(255,255,255,.85);font-weight:500;text-align:left;border-left:4px solid #ffd740}
+.fc-note{font-size:clamp(10px,1.1vw,13px);color:rgba(255,255,255,.35);margin-top:4px;line-height:1.6}
+.fc-teacher{background:rgba(255,200,50,.08);border:1px solid rgba(255,200,50,.2);border-radius:12px;padding:10px 20px;font-size:clamp(10px,1.15vw,13px);color:rgba(255,200,50,.7);width:100%;max-width:600px;text-align:left;line-height:1.7}
+.fc-teacher strong{color:#ffd740}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="progress"></div>
+  <div id="slides"></div>
+  <nav id="nav">
+    <button id="btn-prev" onclick="move(-1)">◀ Prev</button>
+    <span id="counter"></span>
+    <button id="btn-next" onclick="move(1)">Next ▶</button>
+    <button onclick="toggleFS()">⛶ Fullscreen</button>
+  </nav>
+</div>
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════
+
+const GROUPS = [
+  {
+    count:1, label:'1 Syllable', color:'#2E7D32', light:'#E8F5E9', dark:'#1b5e20',
+    note:'Only ONE vowel sound（母音の音）— often many consonants（子音）, but one beat.',
+    words:[
+      {w:'cat',   split:'cat',   ipa:'/kæt/'},
+      {w:'school',split:'school',ipa:'/skuːl/'},
+      {w:'bright',split:'bright',ipa:'/braɪt/'},
+      {w:'through',split:'through',ipa:'/θruː/'},
+      {w:'strength',split:'strength',ipa:'/streŋθ/'},
+    ]
+  },
+  {
+    count:2, label:'2 Syllables', color:'#F57C00', light:'#FFF3E0', dark:'#4a2700',
+    note:'Two vowel sounds（母音の音）— two beats. Clap twice as you say it!',
+    words:[
+      {w:'window', split:'win·dow', ipa:'/ˈwɪndəʊ/'},
+      {w:'student', split:'stu·dent', ipa:'/ˈstjuːdənt/'},
+      {w:'basket', split:'bas·ket', ipa:'/ˈbɑːskɪt/'},
+      {w:'happy',  split:'hap·py',  ipa:'/ˈhæpi/'},
+      {w:'table',  split:'ta·ble',  ipa:'/ˈteɪbəl/'},
+    ]
+  },
+  {
+    count:3, label:'3 Syllables', color:'#7B1FA2', light:'#F3E5F5', dark:'#4a0072',
+    note:'Three vowel sounds（母音の音）— listen for three distinct beats.',
+    words:[
+      {w:'beautiful', split:'beau·ti·ful', ipa:'/ˈbjuːtɪfəl/'},
+      {w:'important', split:'im·por·tant', ipa:'/ɪmˈpɔːtənt/'},
+      {w:'computer',  split:'com·pu·ter',  ipa:'/kəmˈpjuːtər/'},
+      {w:'banana',    split:'ba·na·na',    ipa:'/bəˈnɑːnə/'},
+      {w:'together',  split:'to·geth·er',  ipa:'/təˈɡeðər/'},
+    ]
+  },
+  {
+    count:4, label:'4+ Syllables', color:'#C62828', light:'#FFEBEE', dark:'#7f0000',
+    note:'Four or more beats — longer words, same rule: count the vowel sounds（母音の音）!',
+    words:[
+      {w:'environment',   split:'en·vi·ron·ment',    ipa:'/ɪnˈvaɪərənmənt/', note:'4'},
+      {w:'interesting',   split:'in·ter·est·ing',    ipa:'/ˈɪntrəstɪŋ/',     note:'4'},
+      {w:'university',    split:'u·ni·ver·si·ty',    ipa:'/ˌjuːnɪˈvɜːsɪti/', note:'5'},
+      {w:'communication', split:'com·mu·ni·ca·tion', ipa:'/kəˌmjuːnɪˈkeɪʃən/',note:'5'},
+    ]
+  },
+];
+
+const RULES = [
+  {
+    num:1, title:'Split Consonant（子音） Clusters（子音の連続）',
+    color:'#1565C0', light:'#E3F2FD', dark:'#0d47a1',
+    desc:'When two (or more) consonants（子音）appear between two vowels（母音）, split between them: VC | CV.',
+    examples:[
+      {before:'subject',  after:'sub·ject', note:'b | j → split'},
+      {before:'picture',  after:'pic·ture', note:'c | t → split'},
+      {before:'basket',   after:'bas·ket',  note:'s | k → split'},
+      {before:'happy',    after:'hap·py',   note:'pp → split in half'},
+    ],
+    tip:'Most consonant（子音）pairs split right down the middle: VC·CV'
+  },
+  {
+    num:2, title:'Short Vowel（短母音）→ Consonant Stays（子音は残る）',
+    color:'#2E7D32', light:'#E8F5E9', dark:'#1b5e20',
+    desc:'After a short vowel（短母音）, the following consonant（子音）stays in the SAME syllable — it does NOT move to the next one.',
+    examples:[
+      {before:'model',  after:'mod·el', note:'short /ɒ/ like "odd" → d stays'},
+      {before:'visit',  after:'vis·it', note:'short /ɪ/ like "it" → s stays'},
+      {before:'cabin',  after:'cab·in', note:'short /æ/ like "cat" → b stays'},
+      {before:'planet', after:'plan·et',note:'short /æ/ like "cat" → n stays'},
+    ],
+    tip:'Short vowel（短母音）= consonant（子音）stays close! "mod·el": /ɒ/ is short like "odd" — so "d" stays with it. (= closed syllable（閉音節）)'
+  },
+  {
+    num:3, title:'Long Vowel（長母音）→ Consonant Moves（子音は次へ行く）',
+    color:'#E65100', light:'#FBE9E7', dark:'#bf360c',
+    desc:'After a long vowel（長母音）, the following consonant（子音）moves to the NEXT syllable — the long vowel stands alone.',
+    examples:[
+      {before:'baby',   after:'ba·by',  note:'long /eɪ/ like "day" → b moves'},
+      {before:'paper',  after:'pa·per', note:'long /eɪ/ like "day" → p moves'},
+      {before:'student',after:'stu·dent',note:'long /uː/ like "too" → d moves'},
+      {before:'final',  after:'fi·nal', note:'long /aɪ/ like "my" → n moves'},
+    ],
+    tip:'Long vowel（長母音）= consonant（子音）moves away! "ba·by": /eɪ/ is long like "day" — so "b" moves to the next syllable. (= open syllable（開音節）)'
+  },
+  {
+    num:4, title:'Prefixes（接頭辞）& Suffixes（接尾辞）Split Off',
+    color:'#6A1B9A', light:'#F3E5F5', dark:'#4a0072',
+    desc:'Common prefixes（接頭辞）(un-, im-, re-, pre-) and suffixes（接尾辞）(-er, -tion, -ing, -ly) form their own syllable. <em>Prefix（接頭辞）= 単語の前につく部品 / Suffix（接尾辞）= 単語の後ろにつく部品</em>',
+    examples:[
+      {before:'impossible', after:'im·pos·si·ble', note:'im- = prefix（接頭辞）'},
+      {before:'teacher',    after:'teach·er',      note:'-er = suffix（接尾辞）'},
+      {before:'running',    after:'run·ning',      note:'-ing = suffix（接尾辞）'},
+      {before:'unhappy',    after:'un·hap·py',     note:'un- = prefix（接頭辞）'},
+    ],
+    tip:'Know common prefixes（接頭辞）& suffixes（接尾辞）→ you can split almost any word!'
+  },
+];
+
+const QUIZ = [
+  {
+    q:'How many syllables does "beautiful" have?',
+    opts:['1','2','3','4'],
+    ans:2,
+    hint:'"beau·ti·ful" = 3 syllables. Three vowel sounds: /bjuː/ · /tɪ/ · /fəl/. Try clapping!'
+  },
+  {
+    q:'How many syllables does "school" have?',
+    opts:['1','2','3'],
+    ans:0,
+    hint:'"school" = just 1 syllable. 6 letters, but only ONE vowel sound: /skuːl/. Letters ≠ syllables!'
+  },
+  {
+    q:'Which is the correct split for "window"?',
+    opts:['wi·ndow','win·dow','wind·ow'],
+    ans:1,
+    hint:'"win·dow" — the consonants n and d split: n closes the short /ɪ/ vowel, d opens the next syllable.'
+  },
+  {
+    q:'How many syllables does "university" have?',
+    opts:['3','4','5','6'],
+    ans:2,
+    hint:'"u·ni·ver·si·ty" = 5 syllables! Count: u / ni / ver / si / ty. Try clapping it slowly.'
+  },
+  {
+    q:'Which word has 3 syllables?',
+    opts:['basket','computer','cat','window'],
+    ans:1,
+    hint:'"com·pu·ter" = 3 syllables. "basket" = 2, "cat" = 1, "window" = 2.'
+  },
+  {
+    q:'Why does "baby" split as "ba·by", not "bab·y"?',
+    opts:['Because b is a vowel','The /eɪ/ is a long vowel → open syllable','Because it\'s a short word'],
+    ans:1,
+    hint:'Long vowel /eɪ/ = OPEN syllable. The vowel stands alone — it doesn\'t need the consonant to close it!'
+  },
+];
+
+const DRILL_WORDS = [
+  {w:'cat',          split:'cat',               count:1, color:'#2E7D32'},
+  {w:'school',       split:'school',             count:1, color:'#2E7D32'},
+  {w:'table',        split:'ta·ble',             count:2, color:'#F57C00'},
+  {w:'happy',        split:'hap·py',             count:2, color:'#F57C00'},
+  {w:'student',      split:'stu·dent',           count:2, color:'#F57C00'},
+  {w:'beautiful',    split:'beau·ti·ful',        count:3, color:'#7B1FA2'},
+  {w:'computer',     split:'com·pu·ter',         count:3, color:'#7B1FA2'},
+  {w:'important',    split:'im·por·tant',        count:3, color:'#7B1FA2'},
+  {w:'interesting',  split:'in·ter·est·ing',     count:4, color:'#C62828'},
+  {w:'environment',  split:'en·vi·ron·ment',     count:4, color:'#C62828'},
+  {w:'university',   split:'u·ni·ver·si·ty',     count:5, color:'#C62828'},
+  {w:'communication',split:'com·mu·ni·ca·tion',  count:5, color:'#C62828'},
+];
+
+// ═══════════════════════════════════════════
+//  BUILDERS
+// ═══════════════════════════════════════════
+
+function titleHTML(){
+  return `<div class="slide title-slide">
+  <div style="max-width:820px;padding:18px">
+    <div style="font-size:clamp(11px,1.3vw,14px);color:#FF9800;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:12px">English Pronunciation Lesson</div>
+    <h1><em>Syllables</em>（音節）</h1>
+    <p class="title-sub">Every English word has a rhythm — learn to feel it!</p>
+    <div class="goal-box">
+      <p>🎯 <strong>Today's Goal:</strong> Count syllables in any English word and understand how to split them correctly</p>
+      <p style="margin-top:4px">⏱ 45 minutes &nbsp;·&nbsp; 15 slides &nbsp;·&nbsp; Use ◀ ▶ or arrow keys to navigate</p>
+    </div>
+    <div class="sym-strip">
+      <div class="sc">cat = 1</div>
+      <div class="sc">win·dow = 2</div>
+      <div class="sc">beau·ti·ful = 3</div>
+      <div class="sc">u·ni·ver·si·ty = 5</div>
+    </div>
+  </div></div>`;
+}
+
+function whatIsHTML(){
+  return `<div class="slide def-slide">
+  <div class="s-head" style="background:#4a2700">What is a Syllable?（音節とは？）<span class="badge">Definition</span></div>
+  <div class="s-body" style="flex-direction:column;gap:13px">
+    <div class="def-box">
+      <div class="def-main">1 Syllable = 1 Vowel Sound <span style="font-size:.65em;font-weight:600;opacity:.6">（1音節 = 母音の音1つ）</span></div>
+      <div class="def-sub">A syllable is the smallest unit of spoken rhythm. Each syllable has exactly one vowel sound（母音の音）— no matter how many letters there are!</div>
+    </div>
+    <div class="compare-grid">
+      <div class="compare-card" style="background:#E8F5E9;border:1.5px solid #2E7D3230">
+        <h3 style="color:#1b5e20">🇯🇵 Japanese（日本語）</h3>
+        <div style="font-size:clamp(11px,1.25vw,14px);color:#2E7D32;margin-bottom:10px">Each hiragana character = 1 syllable</div>
+        <div class="compare-row"><span class="c-word" style="color:#1b5e20">クリスマス</span><span class="c-arrow">→</span><span class="c-count">5 syllables</span></div>
+        <div class="compare-row"><span class="c-word" style="color:#1b5e20">コンピューター</span><span class="c-arrow">→</span><span class="c-count">6 syllables</span></div>
+        <div class="compare-row"><span class="c-word" style="color:#1b5e20">ストロベリー</span><span class="c-arrow">→</span><span class="c-count">6 syllables</span></div>
+      </div>
+      <div class="compare-card" style="background:#FFF3E0;border:1.5px solid #FF980030">
+        <h3 style="color:#4a2700">🇬🇧 English（英語）</h3>
+        <div style="font-size:clamp(11px,1.25vw,14px);color:#F57C00;margin-bottom:10px">Count VOWEL SOUNDS, not letters!</div>
+        <div class="compare-row"><span class="c-word" style="color:#4a2700">Christmas</span><span class="c-arrow">→</span><span class="c-split" style="color:#F57C00">Christ·mas</span><span class="c-count">2 syllables</span></div>
+        <div class="compare-row"><span class="c-word" style="color:#4a2700">computer</span><span class="c-arrow">→</span><span class="c-split" style="color:#F57C00">com·pu·ter</span><span class="c-count">3 syllables</span></div>
+        <div class="compare-row"><span class="c-word" style="color:#4a2700">strawberry</span><span class="c-arrow">→</span><span class="c-split" style="color:#F57C00">straw·ber·ry</span><span class="c-count">3 syllables</span></div>
+      </div>
+    </div>
+    <div class="vowels-box">
+      <div class="vb-title">💡 Vowel sounds（母音の音）in English — any of these = 1 syllable</div>
+      <div class="vowels-row">
+        <div class="v-chip" style="background:#E8F5E9;color:#2E7D32;border-color:#2E7D3230">Short vowel（短母音）: a i u e o</div>
+        <div class="v-chip" style="background:#E3F2FD;color:#1565C0;border-color:#1565C030">Long vowel（長母音）: aː iː uː eɪ əʊ …</div>
+        <div class="v-chip" style="background:#F3E5F5;color:#7B1FA2;border-color:#7B1FA230">Diphthong（二重母音）: aɪ aʊ ɔɪ ɪə …</div>
+        <div class="v-chip" style="background:#FFF3E0;color:#E65100;border-color:#E6510030">y as vowel（母音）: sys·tem, sto·ry</div>
+      </div>
+    </div>
+  </div></div>`;
+}
+
+function groupHTML(g){
+  const cards = g.words.map(wrd=>`
+    <div class="word-card" style="background:${g.light};border:1.5px solid ${g.color}20">
+      <div class="wc-word" style="color:${g.dark}">${wrd.w}</div>
+      <div class="wc-split" style="color:${g.color}">${wrd.split}${wrd.note?` <span style="font-size:.7em;background:${g.color};color:#fff;border-radius:8px;padding:0 6px;letter-spacing:0">${wrd.note}</span>`:''}</div>
+      <div class="wc-ipa">${wrd.ipa}</div>
+    </div>`).join('');
+  return `<div class="slide group-slide">
+  <div class="s-head" style="background:${g.color}">${g.label} <span class="badge">${g.count === 4 ? '4, 5 …' : g.count + ' beat' + (g.count>1?'s':'')}</span></div>
+  <div class="s-body" style="flex-direction:column;gap:12px">
+    <div class="group-intro" style="background:${g.light};border:1.5px solid ${g.color}25">
+      <div class="group-count-big" style="color:${g.color}">${g.count === 4 ? '4+' : g.count}</div>
+      <div class="group-intro-text">
+        <h2 style="color:${g.dark}">${g.label}</h2>
+        <p>${g.note}</p>
+      </div>
+    </div>
+    <div class="word-card-grid" style="grid-template-columns:repeat(${g.words.length > 4 ? 5 : g.words.length},1fr)">${cards}</div>
+    <div class="clap-hint">👏 Try it! Say each word out loud and clap once for every syllable.</div>
+  </div></div>`;
+}
+
+function ruleHTML(r){
+  const cards = r.examples.map(ex=>`
+    <div class="re-card">
+      <div class="re-before">${ex.before}</div>
+      <div class="re-arrow-row">
+        <span style="font-size:18px;opacity:.4">→</span>
+        <div class="re-after" style="color:${r.color}">${ex.after}</div>
+      </div>
+      <div class="re-note">${ex.note}</div>
+    </div>`).join('');
+  return `<div class="slide rule-slide">
+  <div class="s-head" style="background:${r.color}">Rule ${r.num}: ${r.title} <span class="badge">${r.num} / 4</span></div>
+  <div class="s-body" style="flex-direction:column;gap:12px">
+    <div class="rule-header" style="background:${r.light};border:1.5px solid ${r.color}25">
+      <h2 style="color:${r.dark}">Rule ${r.num} — ${r.title}</h2>
+      <p>${r.desc}</p>
+    </div>
+    <div class="rule-examples">${cards}</div>
+    <div class="rule-tip">💡 ${r.tip}</div>
+  </div></div>`;
+}
+
+function drillHTML(){
+  const cards = DRILL_WORDS.map(dw=>`
+    <div class="dwg">
+      <div class="dwg-w" style="color:${dw.color}">${dw.w}</div>
+      <div class="dwg-split" style="color:${dw.color}">${dw.split}</div>
+      <div class="dwg-count">${dw.count} syllable${dw.count>1?'s':''}</div>
+    </div>`).join('');
+  return `<div class="slide drill-slide-syl">
+  <div class="s-head" style="background:#4a2700">Count &amp; Clap — Student Drill <span class="badge" style="background:rgba(255,255,255,.14)">Speaking Practice</span></div>
+  <div class="s-body" style="flex-direction:column;gap:10px">
+    <div class="drill-instr">
+      <h2>👏 Count the syllables — then clap!</h2>
+      <div class="flow-steps">
+        <div class="fs"><span class="fs-n">1</span><span>Teacher points to a word — students say it aloud</span></div>
+        <div class="fs"><span class="fs-n">2</span><span>Students clap once for each syllable while saying it</span></div>
+        <div class="fs"><span class="fs-n">3</span><span>Students say the total number of syllables out loud</span></div>
+        <div class="fs"><span class="fs-n">4</span><span>Teacher reveals the split (shown in colour) — check together!</span></div>
+      </div>
+    </div>
+    <div class="drill-word-grid">${cards}</div>
+  </div></div>`;
+}
+
+function quizQHTML(){
+  const qs = QUIZ.map((q,i)=>{
+    const revealId = `qrev-${i}`;
+    const opts = q.opts.map((o,ci)=>`<div class="q-opt">${o}</div>`).join('');
+    const revealOpts = q.opts.map((o,ci)=>`<div class="qr-opt${ci===q.ans?' correct':''}">${o}</div>`).join('');
+    return `
+    <div class="q-box">
+      <div class="q-num">Question ${i+1} of ${QUIZ.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-opts">${opts}</div>
+      <button class="q-reveal-btn" onclick="toggleAns(this,'${revealId}')">▼ 答えを見る</button>
+      <div class="q-ans-reveal" id="${revealId}">
+        <div class="qr-opts">${revealOpts}</div>
+        <div class="qr-hint">💡 ${q.hint}</div>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="slide quizq-slide">
+  <div class="s-head" style="background:#4a2700">Mini Quiz — Questions <span class="badge" style="background:rgba(255,255,255,.14)">Think first!</span></div>
+  <div class="s-body" style="flex-direction:column;justify-content:space-evenly;gap:10px">
+    <div class="think-banner">🤔 Read each question — think about your answer before the next slide!</div>
+    <div class="q-grid">${qs}</div>
+  </div></div>`;
+}
+
+function quizAHTML(){
+  const qs = QUIZ.map((q,i)=>`
+    <div class="qa-box">
+      <div class="q-num">Question ${i+1} — Answer</div>
+      <div class="q-text" style="margin-bottom:8px">${q.q}</div>
+      <div class="q-opts" style="margin-bottom:7px">${q.opts.map((o,ci)=>`<div class="qa-opt${ci===q.ans?' correct':''}">${o}</div>`).join('')}</div>
+      <div class="qa-hint">💡 ${q.hint}</div>
+    </div>`).join('');
+  return `<div class="slide quiza-slide">
+  <div class="s-head" style="background:#1e5f3a">Mini Quiz — Answers <span class="badge" style="background:rgba(255,255,255,.14)">How did you do?</span></div>
+  <div class="s-body" style="flex-direction:column;justify-content:space-evenly;gap:10px">
+    <div class="q-grid">${qs}</div>
+  </div></div>`;
+}
+
+function whyHTML(){
+  return `<div class="slide why-slide">
+  <div class="s-head" style="background:#4a2700">Why Do Syllables Matter?（なぜ音節が大切？）<span class="badge">Key Points</span></div>
+  <div class="s-body" style="flex-direction:column;gap:13px">
+    <div class="why-grid">
+      <div class="why-card" style="background:#FFF3E0;border:1.5px solid #FF980030">
+        <div class="why-icon">🗣️</div>
+        <h3 style="color:#4a2700">Natural Rhythm</h3>
+        <p>English has a stress-timed rhythm（強勢拍リズム）. Syllables are the building blocks — without them, your speech sounds unnatural even if the sounds are correct.</p>
+      </div>
+      <div class="why-card" style="background:#E3F2FD;border:1.5px solid #1565C030">
+        <div class="why-icon">👂</div>
+        <h3 style="color:#0d47a1">Listening</h3>
+        <p>When you know how many syllables a word has, you can "catch" it faster in fast speech — even when some sounds are blurred.</p>
+      </div>
+      <div class="why-card" style="background:#F3E5F5;border:1.5px solid #7B1FA230">
+        <div class="why-icon">📍</div>
+        <h3 style="color:#4a0072">Word Stress（単語アクセント）</h3>
+        <p>Word stress（単語アクセント）(which syllable is strong) is what we study NEXT. You can't talk about stress without first knowing the syllables!</p>
+      </div>
+    </div>
+    <div class="next-preview">
+      <h3>📌 Next Lesson: Word Stress（単語アクセント）</h3>
+      <p>Now that you can count and split syllables, the next step is <strong>which syllable to stress</strong>.
+      Example: <strong>im·POR·tant</strong> (second syllable strong) vs <strong>COM·pu·ter</strong> (first syllable strong).
+      Getting stress right is one of the biggest keys to sounding natural in English!</p>
+    </div>
+  </div></div>`;
+}
+
+function summaryHTML(){
+  const groupCards = GROUPS.map(g=>`
+    <div class="sum-card-syl" style="background:${g.color}">
+      <div class="scs-num">${g.count===4?'4+':g.count}</div>
+      <div class="scs-label">${g.label}</div>
+      <div class="scs-words">${g.words.slice(0,3).map(w=>w.split).join(' · ')}</div>
+    </div>`).join('');
+  const ruleChips = RULES.map(r=>`<div class="sum-rule-chip">Rule ${r.num}: ${r.title}</div>`).join('');
+  return `<div class="slide summary-slide">
+  <div class="s-head" style="background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.09)">
+    <span style="color:#fff">Summary — Syllables（音節）</span>
+    <span class="badge" style="background:rgba(255,255,255,.1);color:#FFCC02">Lesson Complete 🎉</span>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+    <p style="color:rgba(255,255,255,.5);font-size:clamp(12px,1.35vw,16px)">1 syllable = 1 vowel sound — every English word has a rhythm!</p>
+    <div class="sum-grid-syl">${groupCards}</div>
+    <p style="color:rgba(255,255,255,.4);font-size:clamp(11px,1.2vw,14px);margin-top:4px">4 Splitting Rules:</p>
+    <div class="sum-rules">${ruleChips}</div>
+    <div class="sum-foot">
+      <strong>Next up: Word Stress（単語アクセント）— which syllable do you make stronger?</strong>
+    </div>
+  </div></div>`;
+}
+
+function freeConvHTML(){
+  return `<div class="slide freeconv-slide">
+  <div class="s-head" style="background:#2d1f00;border-top:2px solid rgba(255,200,50,.25)">
+    <span style="color:#ffd740">💬 Free Conversation</span>
+    <span class="badge" style="background:rgba(255,200,50,.18);color:#ffd740">1–3 min each</span>
+  </div>
+  <div class="fc-body">
+    <div class="fc-badge">Today's Topic</div>
+    <div class="fc-topic">Travel & Places</div>
+    <div class="fc-questions">
+      <div class="fc-q">✈️ Where do you want to travel? (How many syllables?)</div>
+      <div class="fc-q">🌍 What country or city is on your wish list, and why?</div>
+      <div class="fc-q">🗺️ What would you do there?</div>
+    </div>
+    <p class="fc-note">When a long word comes up, pause and count syllables together — great pronunciation practice in context!</p>
+    <div class="fc-teacher">
+      <strong>Teacher guide:</strong> Talk with each student individually for 1–3 minutes.<br>
+      When a multi-syllable word comes up naturally, ask: "How many syllables is that?"<br>
+      Keep the conversation flowing — use syllable practice as a light game, not a correction.
+    </div>
+  </div></div>`;
+}
+
+// ═══════════════════════════════════════════
+//  BUILD
+// ═══════════════════════════════════════════
+function build(){
+  const c = document.getElementById('slides');
+  let h = titleHTML() + whatIsHTML();
+  GROUPS.forEach(g => { h += groupHTML(g); });
+  RULES.forEach(r  => { h += ruleHTML(r);  });
+  h += drillHTML() + quizQHTML() + whyHTML() + summaryHTML() + freeConvHTML();
+  c.innerHTML = h;
+}
+
+function toggleAns(btn, id){
+  const el = document.getElementById(id);
+  const open = el.classList.toggle('open');
+  btn.textContent = open ? '▲ 隠す' : '▼ 答えを見る';
+}
+
+let cur = 0, SL = [];
+function updateUI(){
+  SL.forEach((s,i) => s.classList.toggle('active', i===cur));
+  document.getElementById('counter').textContent = `${cur+1} / ${SL.length}`;
+  document.getElementById('progress').style.width = `${(cur+1)/SL.length*100}%`;
+  document.getElementById('btn-prev').disabled = cur === 0;
+  document.getElementById('btn-next').disabled = cur === SL.length-1;
+}
+function move(d){ const n=Math.max(0,Math.min(SL.length-1,cur+d)); if(n!==cur){cur=n;updateUI();} }
+document.addEventListener('keydown', e => {
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') move(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')   move(-1);
+});
+function toggleFS(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+}
+build();
+SL = Array.from(document.querySelectorAll('.slide'));
+updateUI();
+</script>
+</body>
+</html>
