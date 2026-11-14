@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -463,7 +463,7 @@ function quizQHTML(){
       <div class="q-num">Question ${i+1} of ${QUIZ.length}</div>
       <div class="q-text">${q.q}</div>
       <div class="q-opts">${opts}</div>
-      <button class="q-reveal-btn" onclick="toggleAns(this,'${revealId}')">▼ 答えを見る</button>
+      <button class="q-reveal-btn" onclick="toggleAns(this,'${revealId}')">Show Answer</button>
       <div class="q-ans-reveal" id="${revealId}">
         <div class="qr-opts">${revealOpts}</div>
         <div class="qr-hint">💡 ${q.hint}</div>
@@ -585,7 +585,7 @@ function build(){
 function toggleAns(btn, id){
   const el = document.getElementById(id);
   const open = el.classList.toggle('open');
-  btn.textContent = open ? '▲ 隠す' : '▼ 答えを見る';
+  btn.textContent=open?'Hide':'Show Answer';
 }
 
 let cur = 0, SL = [];
